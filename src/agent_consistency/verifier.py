@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Union
 
 from .models import ConsistencyReceipt, OutcomeResult
+from .outcome import _normalize_verification_result
 
 
 @dataclass(frozen=True)
@@ -47,12 +48,11 @@ class VerifierRegistry:
         failure_reason: str = "verification failed",
     ) -> OutcomeResult:
         result = self.get(name)(context)
-        if isinstance(result, OutcomeResult):
-            return result
-        return OutcomeResult(
-            name=name,
-            passed=bool(result),
-            reason=success_reason if result else failure_reason,
+        return _normalize_verification_result(
+            name,
+            result,
+            success_reason=success_reason,
+            failure_reason=failure_reason,
             details={
                 "subject": context.subject,
                 "facts": dict(context.facts or {}),
@@ -106,10 +106,4 @@ def choose_verifier(
 
 
 def _as_outcome(name: str, result: VerifierResult) -> OutcomeResult:
-    if isinstance(result, OutcomeResult):
-        return result
-    return OutcomeResult(
-        name=name,
-        passed=bool(result),
-        reason="verification passed" if result else "verification failed",
-    )
+    return _normalize_verification_result(name, result)

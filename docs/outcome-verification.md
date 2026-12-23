@@ -37,6 +37,25 @@ the workflow raises before downstream continuation. In `record` mode, the
 receipt records the failed gate without raising, which is useful for demos and
 analysis.
 
+## Explicit Verification Results
+
+Return a `bool` or an `OutcomeResult` whose `passed` field is a `bool` from a
+verification callback. A non-empty provider response (including a response
+with `status: pending`), a string such as `"false"`, and an integer such as `1`
+are **not** evidence of completion. Return an explicit comparison instead:
+
+```python
+step.verify_outcome("refund_settled", lambda: provider_result["status"] == "settled")
+```
+
+Registered verifiers and their `all_of` / `any_of` compositions enforce the
+same result contract. Objects passed to `verify_outcome_with` must return a
+valid `OutcomeResult` from `run()`. Invalid results are recorded as failed
+outcomes with a type diagnostic, without evaluating their truthiness or
+copying the returned payload into the receipt. The configured continuation
+policy still applies: financial and irreversible steps fail closed in raise
+mode, while record mode preserves the failed outcome for analysis.
+
 ## Ground-Truth Verifier
 
 For refund workflows, use the built-in provider-status verifier:

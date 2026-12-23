@@ -14,7 +14,12 @@ from .models import (
     StateDelta,
     StateSnapshot,
 )
-from .outcome import OutcomeCheck, OutcomeVerifier, OutcomeVerifierProtocol
+from .outcome import (
+    OutcomeCheck,
+    OutcomeVerifier,
+    OutcomeVerifierProtocol,
+    _normalize_verification_result,
+)
 from .policy import DEFAULT_FAILURE_POLICY, FailurePolicy
 from .store import InMemoryReceiptStore, ReceiptStore
 from .verifier import VerificationContext, VerifierRegistry
@@ -455,7 +460,9 @@ class AgentStep:
     ) -> OutcomeResult:
         verifier_error: Optional[BaseException] = None
         try:
-            result = verifier.run()
+            result = _normalize_verification_result(
+                verifier.name, verifier.run(), allow_bool=False
+            )
         except Exception as exc:
             verifier_error = exc
             result = OutcomeResult(
