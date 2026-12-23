@@ -18,6 +18,8 @@ Complete — phased build prompt work shipped through Phase 6.
   or valid structured outcomes (custom verifiers require `OutcomeResult`).
   Malformed result types become failed receipts, so a truthy pending provider
   response cannot silently approve a financial gate.
+- Pin the Python compatibility CI matrix to Ubuntu 22.04 because the rolling
+  Ubuntu 26.04 runner no longer provides Python 3.9 builds.
 - Existing baseline includes receipt recording, state freshness checks, handoff
   contracts, outcome checks, detect mode, tamper-evident receipt verification,
   lightweight LangGraph/CrewAI/AutoGen/Azure Durable-style adapters, docs, and
