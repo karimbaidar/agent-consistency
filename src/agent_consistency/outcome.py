@@ -7,6 +7,40 @@ CheckResult = Union[bool, OutcomeResult]
 OutcomeCheck = Callable[[], CheckResult]
 
 
+def _normalize_verification_result(
+    name: str,
+    result: Any,
+    *,
+    success_reason: str = "verification passed",
+    failure_reason: str = "verification failed",
+    details: Optional[Dict[str, Any]] = None,
+    allow_bool: bool = True,
+) -> OutcomeResult:
+    """Accept only explicit evidence, never arbitrary Python truthiness."""
+    expected = "bool or OutcomeResult" if allow_bool else "OutcomeResult"
+    if isinstance(result, OutcomeResult):
+        if isinstance(result.passed, bool):
+            return result
+        expected = "OutcomeResult with a boolean passed field"
+        invalid_type = type(result.passed).__name__
+    elif allow_bool and isinstance(result, bool):
+        return OutcomeResult(
+            name=name,
+            passed=result,
+            reason=success_reason if result else failure_reason,
+            details=dict(details or {}),
+        )
+    else:
+        invalid_type = type(result).__name__
+
+    return OutcomeResult(
+        name=name,
+        passed=False,
+        reason=f"invalid verification result: expected {expected}, got {invalid_type}",
+        details={**(details or {}), "invalid_result_type": invalid_type},
+    )
+
+
 class OutcomeVerifierProtocol(Protocol):
     name: str
 
@@ -40,12 +74,11 @@ class OutcomeVerifier:
                 reason=f"{self.failure_reason}: {exc.__class__.__name__}: {exc}",
                 details=self.details,
             )
-        if isinstance(result, OutcomeResult):
-            return result
-        return OutcomeResult(
-            name=self.name,
-            passed=bool(result),
-            reason=self.success_reason if result else self.failure_reason,
+        return _normalize_verification_result(
+            self.name,
+            result,
+            success_reason=self.success_reason,
+            failure_reason=self.failure_reason,
             details=self.details,
         )
 

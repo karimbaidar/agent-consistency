@@ -102,6 +102,8 @@ print(receipt.issues[0].message)  # outcome 'refund_settled' failed...
 
 The tool returned. The receipt says the outcome failed. In the default blocking
 mode, the same failed outcome raises before the customer message can run.
+Outcome callbacks must return a real boolean or a valid `OutcomeResult`;
+returning a raw, non-empty provider response is recorded as a failed check.
 
 ## Find Risk Before Blocking
 
